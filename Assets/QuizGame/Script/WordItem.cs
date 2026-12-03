@@ -27,9 +27,9 @@ public class WordItem : MonoBehaviour
         QuizUI.Get.QuizKindIndex = index;
         Debug.Log("QuizKindIndex : " + QuizUI.Get.QuizKindIndex);
 
-        List<Sprite> ImageAssets = Resources.LoadAll<Sprite>(@"Images\").ToList();
-        int randomIndex = Random.Range(0, ImageAssets.Count);
-        GetComponent<Image>().sprite = ImageAssets[randomIndex];
+        //List<Sprite> ImageAssets = Resources.LoadAll<Sprite>(@"Images\").ToList();
+        //int randomIndex = Random.Range(0, ImageAssets.Count);
+        //GetComponent<Image>().sprite = ImageAssets[randomIndex];
 
         QuizManager.Get.GetQuizUI.Initialize();
         QuizManager.Get.GetQuizUI.InitializeScore();

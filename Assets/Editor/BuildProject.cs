@@ -26,7 +26,7 @@ public class BuildProject : EditorWindow
 
         if (string.IsNullOrEmpty(path)) return;
 
-        string[] scenes = { "Assets/BibleStudy/BibleStudy.unity" }; // Modify as needed
+        string[] scenes = { "Assets/BibleStudy/BibleStudy.unity", "Assets/QuizGame/Scene/QuizGame.unity" }; // Modify as needed
         string buildPath = Path.Combine(path, PlayerSettings.productName + ".exe");
         BuildTarget target = BuildTarget.StandaloneWindows64;
         BuildOptions options = BuildOptions.CompressWithLz4HC;
@@ -37,166 +37,166 @@ public class BuildProject : EditorWindow
     {
         Repaint();
 
-        // EditorGUILayout.BeginVertical();
-            GUILayout.BeginHorizontal();
-            {
-                if (GUILayout.Button("Korean", GUILayout.Height(30)))
-                {
-                    GetActiveObject(ENationType.Korean);
-                }
+        //// EditorGUILayout.BeginVertical();
+        //    GUILayout.BeginHorizontal();
+        //    {
+        //        if (GUILayout.Button("Korean", GUILayout.Height(30)))
+        //        {
+        //            GetActiveObject(ENationType.Korean);
+        //        }
 
-                if (GUILayout.Button("Afrikaans", GUILayout.Height(30)))
-                {
-                    GetActiveObject(ENationType.Afrikaans);
-                }
+        //        if (GUILayout.Button("Afrikaans", GUILayout.Height(30)))
+        //        {
+        //            GetActiveObject(ENationType.Afrikaans);
+        //        }
 
-                if (GUILayout.Button("Albanian", GUILayout.Height(30)))
-                {
-                    GetActiveObject(ENationType.Albanian);
-                }
+        //        if (GUILayout.Button("Albanian", GUILayout.Height(30)))
+        //        {
+        //            GetActiveObject(ENationType.Albanian);
+        //        }
 
-                if (GUILayout.Button("Chinese", GUILayout.Height(30)))
-                {
-                    GetActiveObject(ENationType.Chinese);
-                }
+        //        if (GUILayout.Button("Chinese", GUILayout.Height(30)))
+        //        {
+        //            GetActiveObject(ENationType.Chinese);
+        //        }
 
-                if (GUILayout.Button("Czech", GUILayout.Height(30)))
-                {
-                    GetActiveObject(ENationType.Czech);
-                }
+        //        if (GUILayout.Button("Czech", GUILayout.Height(30)))
+        //        {
+        //            GetActiveObject(ENationType.Czech);
+        //        }
 
-                if (GUILayout.Button("Finnish", GUILayout.Height(30)))
-                {
-                    GetActiveObject(ENationType.Finnish);
-                }
+        //        if (GUILayout.Button("Finnish", GUILayout.Height(30)))
+        //        {
+        //            GetActiveObject(ENationType.Finnish);
+        //        }
 
-                if (GUILayout.Button("French", GUILayout.Height(30)))
-                {
-                    GetActiveObject(ENationType.French);
-                }
-            }
-            GUILayout.EndHorizontal();
+        //        if (GUILayout.Button("French", GUILayout.Height(30)))
+        //        {
+        //            GetActiveObject(ENationType.French);
+        //        }
+        //    }
+        //    GUILayout.EndHorizontal();
 
-            GUILayout.BeginHorizontal();
-            {
-                if (GUILayout.Button("German", GUILayout.Height(30)))
-                {
-                    GetActiveObject(ENationType.German);
-                }
+        //    GUILayout.BeginHorizontal();
+        //    {
+        //        if (GUILayout.Button("German", GUILayout.Height(30)))
+        //        {
+        //            GetActiveObject(ENationType.German);
+        //        }
 
-                if (GUILayout.Button("Hindi", GUILayout.Height(30)))
-                {
-                    GetActiveObject(ENationType.Hindi);
-                }
+        //        if (GUILayout.Button("Hindi", GUILayout.Height(30)))
+        //        {
+        //            GetActiveObject(ENationType.Hindi);
+        //        }
 
-                if (GUILayout.Button("Hungarian", GUILayout.Height(30)))
-                {
-                    GetActiveObject(ENationType.Hungarian);
-                }
+        //        if (GUILayout.Button("Hungarian", GUILayout.Height(30)))
+        //        {
+        //            GetActiveObject(ENationType.Hungarian);
+        //        }
 
-                if (GUILayout.Button("Indonesian", GUILayout.Height(30)))
-                {
-                    GetActiveObject(ENationType.Indonesian);
-                }
+        //        if (GUILayout.Button("Indonesian", GUILayout.Height(30)))
+        //        {
+        //            GetActiveObject(ENationType.Indonesian);
+        //        }
 
-                if (GUILayout.Button("Italian", GUILayout.Height(30)))
-                {
-                    GetActiveObject(ENationType.Italian);
-                }
+        //        if (GUILayout.Button("Italian", GUILayout.Height(30)))
+        //        {
+        //            GetActiveObject(ENationType.Italian);
+        //        }
 
-                if (GUILayout.Button("Japanese", GUILayout.Height(30)))
-                {
-                    GetActiveObject(ENationType.Japanese);
-                }
+        //        if (GUILayout.Button("Japanese", GUILayout.Height(30)))
+        //        {
+        //            GetActiveObject(ENationType.Japanese);
+        //        }
 
-                if (GUILayout.Button("Polish", GUILayout.Height(30)))
-                {
-                    GetActiveObject(ENationType.Polish);
-                }
-            }
-            GUILayout.EndHorizontal();
+        //        if (GUILayout.Button("Polish", GUILayout.Height(30)))
+        //        {
+        //            GetActiveObject(ENationType.Polish);
+        //        }
+        //    }
+        //    GUILayout.EndHorizontal();
 
-            GUILayout.BeginHorizontal();
-            {
-                if (GUILayout.Button("Portuguese", GUILayout.Height(30)))
-                {
-                    GetActiveObject(ENationType.Portuguese);
-                }
+        //    GUILayout.BeginHorizontal();
+        //    {
+        //        if (GUILayout.Button("Portuguese", GUILayout.Height(30)))
+        //        {
+        //            GetActiveObject(ENationType.Portuguese);
+        //        }
 
-                if (GUILayout.Button("Romanian", GUILayout.Height(30)))
-                {
-                    GetActiveObject(ENationType.Romanian);
-                }
+        //        if (GUILayout.Button("Romanian", GUILayout.Height(30)))
+        //        {
+        //            GetActiveObject(ENationType.Romanian);
+        //        }
 
-                if (GUILayout.Button("Russian", GUILayout.Height(30)))
-                {
-                    GetActiveObject(ENationType.Russian);
-                }
+        //        if (GUILayout.Button("Russian", GUILayout.Height(30)))
+        //        {
+        //            GetActiveObject(ENationType.Russian);
+        //        }
 
-                if (GUILayout.Button("Spanish", GUILayout.Height(30)))
-                {
-                    GetActiveObject(ENationType.Spanish);
-                }
+        //        if (GUILayout.Button("Spanish", GUILayout.Height(30)))
+        //        {
+        //            GetActiveObject(ENationType.Spanish);
+        //        }
 
-                if (GUILayout.Button("Tagalog", GUILayout.Height(30)))
-                {
-                    GetActiveObject(ENationType.Tagalog);
-                }
+        //        if (GUILayout.Button("Tagalog", GUILayout.Height(30)))
+        //        {
+        //            GetActiveObject(ENationType.Tagalog);
+        //        }
 
-                if (GUILayout.Button("Thai", GUILayout.Height(30)))
-                {
-                    GetActiveObject(ENationType.Thai);
-                }
+        //        if (GUILayout.Button("Thai", GUILayout.Height(30)))
+        //        {
+        //            GetActiveObject(ENationType.Thai);
+        //        }
 
-                if (GUILayout.Button("Vietnamese", GUILayout.Height(30)))
-                {
-                    GetActiveObject(ENationType.Vietnamese);
-                }
-            }
-            GUILayout.EndHorizontal();
+        //        if (GUILayout.Button("Vietnamese", GUILayout.Height(30)))
+        //        {
+        //            GetActiveObject(ENationType.Vietnamese);
+        //        }
+        //    }
+        //    GUILayout.EndHorizontal();
 
-            GUILayout.BeginHorizontal();
-            {
-                if (GUILayout.Button("Delete Folder", GUILayout.Height(30)))
-                {
-                    string path = "Assets/Nations/Resources";
+        //    GUILayout.BeginHorizontal();
+        //    {
+        //        if (GUILayout.Button("Delete Folder", GUILayout.Height(30)))
+        //        {
+        //            string path = "Assets/Nations/Resources";
 
-                    // AssetDatabase.DeleteAsset returns true if successful
-                    if (AssetDatabase.DeleteAsset(path))
-                    {
-                        Debug.Log($"Successfully deleted: {path}");
-                    }
-                    else
-                    {
-                        Debug.LogError("Failed to delete folder. Path may be incorrect.");
-                    }
-                    // Syntax: CreateFolder(parentPath, newFolderName)
-                    string guid = AssetDatabase.CreateFolder("Assets", "MyNewFolder");
+        //            // AssetDatabase.DeleteAsset returns true if successful
+        //            if (AssetDatabase.DeleteAsset(path))
+        //            {
+        //                Debug.Log($"Successfully deleted: {path}");
+        //            }
+        //            else
+        //            {
+        //                Debug.LogError("Failed to delete folder. Path may be incorrect.");
+        //            }
+        //            // Syntax: CreateFolder(parentPath, newFolderName)
+        //            string guid = AssetDatabase.CreateFolder("Assets", "MyNewFolder");
 
-                    // You can convert the GUID to a path if needed
-                    string newFolderPath = AssetDatabase.GUIDToAssetPath(guid);
+        //            // You can convert the GUID to a path if needed
+        //            string newFolderPath = AssetDatabase.GUIDToAssetPath(guid);
 
-                    Debug.Log($"Folder created at: {newFolderPath}");
-
-
-                }
-
-                if (GUILayout.Button("Create Folder", GUILayout.Height(30)))
-                {
-                    string path = "Resources";
-
-                    // Syntax: CreateFolder(parentPath, newFolderName)
-                    string guid = AssetDatabase.CreateFolder("Assets/Nations", path);
-
-                    // You can convert the GUID to a path if needed
-                    string newFolderPath = AssetDatabase.GUIDToAssetPath(guid);
-
-                    Debug.Log($"Folder created at: {newFolderPath}");
+        //            Debug.Log($"Folder created at: {newFolderPath}");
 
 
-                }
-            }
-            GUILayout.EndHorizontal();
+        //        }
+
+        //        if (GUILayout.Button("Create Folder", GUILayout.Height(30)))
+        //        {
+        //            string path = "Resources";
+
+        //            // Syntax: CreateFolder(parentPath, newFolderName)
+        //            string guid = AssetDatabase.CreateFolder("Assets/Nations", path);
+
+        //            // You can convert the GUID to a path if needed
+        //            string newFolderPath = AssetDatabase.GUIDToAssetPath(guid);
+
+        //            Debug.Log($"Folder created at: {newFolderPath}");
+
+
+        //        }
+        //    }
+        //    GUILayout.EndHorizontal();
 
         GUILayout.BeginHorizontal();
         {
@@ -210,11 +210,6 @@ public class BuildProject : EditorWindow
             {
                 string ProductKey = "BibleEnglish";
                 SetBuildUnity(ProductKey);
-            }
-
-            if (GUILayout.Button("Restore BibleEnglish", GUILayout.Height(30)))
-            {
-
             }
         }
         GUILayout.EndHorizontal();
@@ -330,7 +325,56 @@ public class BuildProject : EditorWindow
             }
             GUILayout.EndHorizontal();
 
-            GUILayout.BeginHorizontal();
+        GUILayout.BeginHorizontal();
+        {
+            if (GUILayout.Button("Move Chinese", GUILayout.Height(30)))
+            {
+                GetActiveObject(ENationType.Chinese);
+
+                string sourceA = "Assets/Nations/BibleChinese/chinese_union_simp";
+                string sourceB = "Assets/Nations/BibleChinese/chinese_union_trad";
+                string sourceC = "Assets/Nations/BibleChinese/ckjv_sds";
+                string sourceD = "Assets/Nations/BibleChinese/ckjv_sdt";
+                string destinationA = "Assets/Nations/Resources/chinese_union_simp";
+                string destinationB = "Assets/Nations/Resources/chinese_union_trad";
+                string destinationC = "Assets/Nations/Resources/ckjv_sds";
+                string destinationD = "Assets/Nations/Resources/ckjv_sdt";
+
+                string error = AssetDatabase.MoveAsset(sourceA, destinationA);
+                error = AssetDatabase.MoveAsset(sourceB, destinationB);
+                error = AssetDatabase.MoveAsset(sourceC, destinationC);
+                error = AssetDatabase.MoveAsset(sourceD, destinationD);
+            }
+
+            if (GUILayout.Button("Build Chinese", GUILayout.Height(30)))
+            {
+                string ProductKey = "BibleChinese";
+                SetBuildUnity(ProductKey);
+            }
+
+            if (GUILayout.Button("Restore Chinese", GUILayout.Height(30)))
+            {
+                GameObject GO = GameObject.Find("BibleStudy");
+                Selection.activeGameObject = GO;
+
+                string sourceA = "Assets/Nations/BibleChinese/chinese_union_simp";
+                string sourceB = "Assets/Nations/BibleChinese/chinese_union_trad";
+                string sourceC = "Assets/Nations/BibleChinese/ckjv_sds";
+                string sourceD = "Assets/Nations/BibleChinese/ckjv_sdt";
+                string destinationA = "Assets/Nations/Resources/chinese_union_simp";
+                string destinationB = "Assets/Nations/Resources/chinese_union_trad";
+                string destinationC = "Assets/Nations/Resources/ckjv_sds";
+                string destinationD = "Assets/Nations/Resources/ckjv_sdt";
+
+                string error = AssetDatabase.MoveAsset(destinationA, sourceA);
+                error = AssetDatabase.MoveAsset(destinationB, sourceB);
+                error = AssetDatabase.MoveAsset(destinationC, sourceC);
+                error = AssetDatabase.MoveAsset(destinationD, sourceD);
+            }
+        }
+        GUILayout.EndHorizontal();
+
+        GUILayout.BeginHorizontal();
             {
                 if (GUILayout.Button("Move Czech", GUILayout.Height(30)))
                 {
@@ -361,54 +405,7 @@ public class BuildProject : EditorWindow
             }
             GUILayout.EndHorizontal();
 
-            GUILayout.BeginHorizontal();
-            {
-                if (GUILayout.Button("Move Chinese", GUILayout.Height(30)))
-                {
-                    GetActiveObject(ENationType.Chinese);
-
-                    string sourceA = "Assets/Nations/BibleChinese/chinese_union_simp";
-                    string sourceB = "Assets/Nations/BibleChinese/chinese_union_trad";
-                    string sourceC = "Assets/Nations/BibleChinese/ckjv_sds";
-                    string sourceD = "Assets/Nations/BibleChinese/ckjv_sdt";
-                    string destinationA = "Assets/Nations/Resources/chinese_union_simp";
-                    string destinationB = "Assets/Nations/Resources/chinese_union_trad";
-                    string destinationC = "Assets/Nations/Resources/ckjv_sds";
-                    string destinationD = "Assets/Nations/Resources/ckjv_sdt";
-
-                    string error = AssetDatabase.MoveAsset(sourceA, destinationA);
-                    error = AssetDatabase.MoveAsset(sourceB, destinationB);
-                    error = AssetDatabase.MoveAsset(sourceC, destinationC);
-                    error = AssetDatabase.MoveAsset(sourceD, destinationD);
-                }
-
-                if (GUILayout.Button("Build Chinese", GUILayout.Height(30)))
-                {
-                    string ProductKey = "BibleChinese";
-                    SetBuildUnity(ProductKey);
-                }
-
-                if (GUILayout.Button("Restore Chinese", GUILayout.Height(30)))
-                {
-                    GameObject GO = GameObject.Find("BibleStudy");
-                    Selection.activeGameObject = GO;
-
-                    string sourceA = "Assets/Nations/BibleChinese/chinese_union_simp";
-                    string sourceB = "Assets/Nations/BibleChinese/chinese_union_trad";
-                    string sourceC = "Assets/Nations/BibleChinese/ckjv_sds";
-                    string sourceD = "Assets/Nations/BibleChinese/ckjv_sdt";
-                    string destinationA = "Assets/Nations/Resources/chinese_union_simp";
-                    string destinationB = "Assets/Nations/Resources/chinese_union_trad";
-                    string destinationC = "Assets/Nations/Resources/ckjv_sds";
-                    string destinationD = "Assets/Nations/Resources/ckjv_sdt";
-
-                    string error = AssetDatabase.MoveAsset(destinationA, sourceA);
-                    error = AssetDatabase.MoveAsset(destinationB, sourceB);
-                    error = AssetDatabase.MoveAsset(destinationC, sourceC);
-                    error = AssetDatabase.MoveAsset(destinationD, sourceD);
-                }
-            }
-            GUILayout.EndHorizontal();
+            
 
             GUILayout.BeginHorizontal();
             {

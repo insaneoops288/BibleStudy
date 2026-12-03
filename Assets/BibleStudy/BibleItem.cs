@@ -36,9 +36,9 @@ public class BibleItem : MonoBehaviour
 
             int KeyWord = BibleStudy.Get.GetNationCode(BibleStudy.Get.m_NationType);
 
-            if (KeyWord == 1) // English
-                BibleStudy.Get.m_LabelSelecChapter.text = string.Format("{0}", bibleOld.m_English);
-            else if (KeyWord == 2) // Portuguese
+            //if (KeyWord == 1) // English
+            //    BibleStudy.Get.m_LabelSelecChapter.text = string.Format("{0}", bibleOld.m_English);
+            if (KeyWord == 2) // Portuguese
                 BibleStudy.Get.m_LabelSelecChapter.text = string.Format("{0}({1})", bibleOld.m_Portuguese, bibleOld.m_English);
             else if (KeyWord == 3) // Japanese
                 BibleStudy.Get.m_LabelSelecChapter.text = string.Format("{0}({1})", bibleOld.m_Japanese, bibleOld.m_English);
@@ -61,7 +61,10 @@ public class BibleItem : MonoBehaviour
             else if (KeyWord == 12) // Chinese
                 BibleStudy.Get.m_LabelSelecChapter.text = string.Format("{0}({1})", bibleOld.m_Chinese, bibleOld.m_English);
             else if (KeyWord == 13) // Korean
-                BibleStudy.Get.m_LabelSelecChapter.text = string.Format("{0}", bibleOld.m_Korean);
+                BibleStudy.Get.m_LabelSelecChapter.text = string.Format("{0}({1})", bibleOld.m_English, bibleOld.m_Korean);
+            //BibleStudy.Get.m_LabelSelecChapter.text = string.Format("{0}", bibleOld.m_Korean);
+            //else // English
+            //    BibleStudy.Get.m_LabelSelecChapter.text = string.Format("{0}", bibleOld.m_English);
         } // 만일 신약성경을 선택했다면?
         else if (BibleStudy.Get.m_TempBibleType == EBibleType.NewTestament)
         {
@@ -69,9 +72,9 @@ public class BibleItem : MonoBehaviour
 
             int KeyWord = BibleStudy.Get.GetNationCode(BibleStudy.Get.m_NationType);
 
-            if (KeyWord == 1) // English
-                BibleStudy.Get.m_LabelSelecChapter.text = string.Format("{0}", bibleNew.m_English);
-            else if (KeyWord == 2) // Portuguese
+            //if (KeyWord == 1) // English
+            //    BibleStudy.Get.m_LabelSelecChapter.text = string.Format("{0}", bibleNew.m_English);
+            if (KeyWord == 2) // Portuguese
                 BibleStudy.Get.m_LabelSelecChapter.text = string.Format("{0}({1})", bibleNew.m_Portuguese, bibleNew.m_English);
             else if (KeyWord == 3) // Japanese
                 BibleStudy.Get.m_LabelSelecChapter.text = string.Format("{0}({1})", bibleNew.m_Japanese, bibleNew.m_English);
@@ -94,7 +97,10 @@ public class BibleItem : MonoBehaviour
             else if (KeyWord == 12) // Chinese
                 BibleStudy.Get.m_LabelSelecChapter.text = string.Format("{0}({1})", bibleNew.m_Chinese, bibleNew.m_English);
             else if (KeyWord == 13) // Korean
-                BibleStudy.Get.m_LabelSelecChapter.text = string.Format("{0}", bibleNew.m_Korean);
+                BibleStudy.Get.m_LabelSelecChapter.text = string.Format("{0}({1})", bibleNew.m_English, bibleNew.m_Korean);
+            // BibleStudy.Get.m_LabelSelecChapter.text = string.Format("{0}", bibleNew.m_Korean);
+            //else // English
+            //    BibleStudy.Get.m_LabelSelecChapter.text = string.Format("{0}", bibleNew.m_English);
         }
 
         BibleStudy.Get.SpawnBibleChapter();

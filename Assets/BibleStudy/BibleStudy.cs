@@ -1,6 +1,8 @@
-﻿using System.Collections;
+﻿using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.IO;
+using System.IO.Enumeration;
 using System.Linq;
 using System.Text;
 
@@ -13,6 +15,7 @@ using UnityEngine;
 using UnityEngine.Networking;
 using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
+using static Unity.VisualScripting.Member;
 
 /**
 
@@ -58,7 +61,7 @@ m_KoreanBible
 
 StartCoroutine(DownloadTheAudioForKorean(tempCollect, TempDelay));
 StartCoroutine(DownloadTheAudioForEnglish(tempCollect, TempDelay));
-StartCoroutine(ReadSelectBible(StudyBibleAEnglish[readStudyBibleIndex]));
+StartCoroutine(StudyBibleAEnglish(StudyBibleAEnglish[readStudyBibleIndex]));
 StartCoroutine(DownloadTheAudioForEnglish(tempCollect, TempDelay));
  */
 
@@ -1423,6 +1426,104 @@ public class BibleStudy : MonoBehaviour
 
     private static BibleStudy m_Instance = null;
     public static BibleStudy Get { get { return m_Instance; } set { m_Instance = value; } }
+
+    
+    [Header("검색 옵션")]
+    [Tooltip("체크하면 하위 폴더 내부의 파일까지 모두 검색합니다.")]
+    public bool includeSubdirectories = false;
+
+    [Tooltip("검색할 파일 패턴입니다. 모든 파일은 '*', 특정 확장자는 '*.json' 등으로 입력합니다.")]
+    public string searchPattern = "*";
+    /*
+    private void Start()
+    {
+        // 게임 시작 시 현재 persistentDataPath 경로와 파일 목록을 콘솔에 출력합니다.
+        Debug.Log($"[PersistentDataPath 경로]: {Application.persistentDataPath}");
+
+        List<string> files = GetAllFiles(searchPattern, includeSubdirectories);
+        LogFileDetails(files);
+    }
+    **/
+
+    /// <summary>
+    /// Application.persistentDataPath에서 조건에 맞는 모든 파일의 경로를 리스트로 반환합니다.
+    /// </summary>
+    /// <param name="pattern">검색 패턴 (기본값: "*" - 모든 파일)</param>
+    /// <param name="recursive">true면 하위 폴더 포함, false면 최상위 폴더만 검색</param>
+    /// <returns>검색된 파일들의 전체 경로 리스트</returns>
+    public List<string> GetAllFiles(string pattern = "*", bool recursive = true)
+    {
+        List<string> fileList = new List<string>();
+        string rootPath = Application.persistentDataPath;
+
+        try
+        {
+            // 경로가 실제로 존재하는지 먼저 확인합니다.
+            if (!Directory.Exists(rootPath))
+            {
+                Debug.LogWarning($"경로가 존재하지 않습니다: {rootPath}");
+                return fileList;
+            }
+
+            // SearchOption.AllDirectories: 하위 폴더까지 모두 검색
+            // SearchOption.TopDirectoryOnly: 현재 폴더(최상위)만 검색
+            SearchOption option = recursive ? SearchOption.AllDirectories : SearchOption.TopDirectoryOnly;
+
+            // 조건에 맞는 모든 파일 경로를 배열로 가져옵니다.
+            string[] files = Directory.GetFiles(rootPath, pattern, option);
+            
+            fileList.AddRange(files);
+
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            Debug.LogError($"폴더 접근 권한이 없습니다: {ex.Message}");
+        }
+        catch (Exception ex)
+        {
+            Debug.LogError($"파일 검색 중 오류가 발생했습니다: {ex.Message}");
+        }
+
+        return fileList;
+    }
+
+    /// <summary>
+    /// 검색된 파일들의 이름, 크기, 수정 날짜 등 상세 정보를 콘솔에 출력합니다.
+    /// </summary>
+    /// <param name="filePaths">파일 경로 리스트</param>
+    public void LogFileDetails(List<string> filePaths)
+    {
+        if (filePaths == null || filePaths.Count == 0)
+        {
+            Debug.Log("검색된 파일이 없습니다.");
+            return;
+        }
+
+        Debug.Log($"총 {filePaths.Count}개의 파일을 찾았습니다.");
+
+        foreach (string path in filePaths)
+        {
+            try
+            {
+                FileInfo fileInfo = new FileInfo(path);
+                // 파일명, 확장자, 용량(Bytes), 전체 경로 출력
+                Debug.Log($"- 파일명: {fileInfo.Name} | 크기: {fileInfo.Length} bytes | 수정일: {fileInfo.LastWriteTime} | 경로: {path}");
+            }
+            catch (Exception ex)
+            {
+                Debug.LogWarning($"파일 정보를 읽는 중 오류 발생 ({path}): {ex.Message}");
+            }
+        }
+    }
+
+    /// <summary>
+    /// [예시] 특정 확장자(예: .json)만 빠르게 가져오고 싶을 때 사용하는 헬퍼 메서드입니다.
+    /// </summary>
+    public List<string> GetJsonFiles()
+    {
+        return GetAllFiles("*.json", true);
+    }
+
     private void Awake()
     {
         m_Instance = this;
@@ -1452,41 +1553,67 @@ public class BibleStudy : MonoBehaviour
     public List<string> StudyBibleAEnglish = new List<string>();
     public List<string> StudyBibleAKorean = new List<string>();
 
+    public int BibleFilesIndex = 0;
+    public List<string> BibleFiles = new List<string>();
+
+    public List<string> BibleFilesWithoutFolder = new List<string>();
 
     private void Start()
     {
-        Debug.LogWarning("Application.persistentDataPath : " + Application.persistentDataPath);
-        // C:/Users/insan/AppData/LocalLow/DefaultCompany/BibleVietnamese
+        //Debug.LogWarning("Application.persistentDataPath : " + Application.persistentDataPath);
 
-        StudyBible.Clear();
-        StudyBibleAEnglish.Clear();
-        StudyBibleAKorean.Clear();
+        //BibleFilesWithoutFolder.Clear();
 
-        string filePath = Path.Combine(Application.persistentDataPath, "Bible001.txt");
+        //List<string> tempFiles = new List<string>();
 
-        if (File.Exists(filePath))
-        {
-            // 전체 텍스트를 한 번에 읽기
-            //string content = File.ReadAllText(filePath);
-            //Debug.Log($"파일 내용:\n{content}");
+        //tempFiles = GetAllFiles(searchPattern, includeSubdirectories);
 
-            // 줄 단위로 읽을 경우:
-            string[] lines = File.ReadAllLines(filePath);
-            StudyBible = lines.ToList();
-
-
-           for (int i = 0; i < StudyBible.Count; i = i + 2)
-            {
-                StudyBibleAEnglish.Add(StudyBible[i]);
-                StudyBibleAKorean.Add(StudyBible[i + 1]);
-            }
+        //for (int i = 0; i < tempFiles.Count; i++)
+        //{
+        //    if (!Path.GetFileNameWithoutExtension(tempFiles[i]).StartsWith("Player"))
+        //    {
+        //        BibleFiles.Add(tempFiles[i]);
+        //        BibleFilesWithoutFolder.Add(Path.GetFileNameWithoutExtension(tempFiles[i]));
+        //    }
+        //}
+        //// C:/Users/insan/AppData/LocalLow/DefaultCompany/BibleVietnamese
 
 
-           foreach (string item in StudyBibleAEnglish)
-            {
-                Debug.Log("itemEnglish : " + item);
-            }
-        }
+        ////foreach (string file in fileList)
+        ////{
+        ////    BibleFilesWithoutFolder.Add(Path.GetFileNameWithoutExtension(file));
+        ////}
+
+        //StudyBible.Clear();
+        //StudyBibleAEnglish.Clear();
+        //StudyBibleAKorean.Clear();
+
+        //// string filePath = Path.Combine(Application.persistentDataPath, "Bible001.txt");
+        //string filePath = BibleFiles[BibleFilesIndex];
+
+        //if (File.Exists(filePath))
+        //{
+        //    // 전체 텍스트를 한 번에 읽기
+        //    //string content = File.ReadAllText(filePath);
+        //    //Debug.Log($"파일 내용:\n{content}");
+
+        //    // 줄 단위로 읽을 경우:
+        //    string[] lines = File.ReadAllLines(filePath);
+        //    StudyBible = lines.ToList();
+
+
+        //   for (int i = 0; i < StudyBible.Count; i = i + 2)
+        //    {
+        //        StudyBibleAEnglish.Add(StudyBible[i]);
+        //        StudyBibleAKorean.Add(StudyBible[i + 1]);
+        //    }
+
+
+        //   foreach (string item in StudyBibleAEnglish)
+        //    {
+        //        Debug.Log("itemEnglish : " + item);
+        //    }
+        //}
 
         //string TestString = "C#에서 문자열이 비어있는지 확인할 때는 상황에 따라 아래 메서드들을 사용합니다.";
 
@@ -1507,7 +1634,7 @@ public class BibleStudy : MonoBehaviour
         //    Debug.Log("Null index : " + Counts[i]);
         //}
 
-        VersionInfo = "6000.6.8f1";
+        VersionInfo = "6000.6.12f1";
 
         // IsDebug = false;
 
@@ -4257,7 +4384,7 @@ public class BibleStudy : MonoBehaviour
     /// <returns></returns>
     IEnumerator DownloadTheAudioForKorean(List<string> CollectStrings, float[] DelayTimes)
     {
-        clipTimeA = 0.0f;
+        // clipTimeA = 0.0f;
         for (int i = 0; i < DelayTimes.Length; i++)
         {
             string url = @"https://translate.google.com/translate_tts?ie=UTF-8&total=1&idx=0&textlen=32&client=tw-ob&q=" + CollectStrings[i] + GetNationVoice(m_NationType);
@@ -4285,6 +4412,7 @@ public class BibleStudy : MonoBehaviour
             yield return new WaitForSeconds(clipTime);
             // yield return new WaitForSeconds(2.0f);
         }
+        // yield return new WaitForSeconds(clipTimeA);
     }
     /// <summary>
     /// 화살표 키로 영문 성경의 절을 수동으로 플레이했을 때 
@@ -4294,7 +4422,7 @@ public class BibleStudy : MonoBehaviour
     /// <returns></returns>
     IEnumerator DownloadTheAudioForEnglish(List<string> CollectStrings, float[] DelayTimes)
     {
-        clipTimeA = 0.0f;
+        // clipTimeA = 0.0f;
 
         for (int i = 0; i < DelayTimes.Length; i++)
         {
@@ -4330,6 +4458,7 @@ public class BibleStudy : MonoBehaviour
     IEnumerator DownloadTheAudio()
     {
         // SetRandomBackground();
+        clipTimeA = 0.0f;
 
         for (int i = 0; i < collectKorean.Count; i++)
         {
@@ -4438,8 +4567,10 @@ public class BibleStudy : MonoBehaviour
                         if (tempCollect.Count == 2)
                         {
                             float[] TempDelay = { GetDelayMiddle(m_NationType), GetDelayEnd(m_NationType) * 0.0f }; // 개수만을 처리하는 것이므로 값은 의미가 없음. 
+                                // clipTimeA = 0.0f;
                                 StartCoroutine(DownloadTheAudioForKorean(tempCollect, TempDelay));
-                        }
+                                // yield return new WaitForSeconds(clipTimeA);
+                            }
                             //else if (tempCollect.Count == 3)
                             //{
                             //    float[] TempDelay = { GetDelayMiddle(m_NationType), GetDelayMiddle(m_NationType), GetDelayEnd(m_NationType) };
@@ -4450,8 +4581,8 @@ public class BibleStudy : MonoBehaviour
                             //    float[] TempDelay = { GetDelayMiddle(m_NationType), GetDelayMiddle(m_NationType), GetDelayMiddle(m_NationType), GetDelayEnd(m_NationType) };
                             //    StartCoroutine(DownloadTheAudioForKorean(tempCollect, TempDelay));
                             //}
-                            yield return new WaitForSeconds((collectKorean[i].Length * GetDelayMiddle(m_NationType)) + 1.5f);
-                            // yield return new WaitForSeconds(clipTimeA);
+                            yield return new WaitForSeconds((collectKorean[i].Length * GetDelayMiddle(m_NationType)) + 3.0f);
+                            
                         }
                     else
                     {
@@ -4520,7 +4651,8 @@ public class BibleStudy : MonoBehaviour
                         if (tempCollect.Count == 2)
                         {
                             float[] TempDelay = { GetDelayMiddle(m_NationType), 0.0f }; // 개수만을 처리하는 것이므로 값은 의미가 없음. 
-                            StartCoroutine(DownloadTheAudioForEnglish(tempCollect, TempDelay));
+                                // clipTimeA = 0.0f;
+                                StartCoroutine(DownloadTheAudioForEnglish(tempCollect, TempDelay));
                         }
                             //else if (tempCollect.Count == 3)
                             //{
@@ -4532,7 +4664,7 @@ public class BibleStudy : MonoBehaviour
                             //    float[] TempDelay = { GetDelayMiddle(m_NationType), GetDelayMiddle(m_NationType), GetDelayMiddle(m_NationType), 0.2f };
                             //    StartCoroutine(DownloadTheAudioForEnglish(tempCollect, TempDelay));
                             //}
-                            yield return new WaitForSeconds((collectEnglish[i].Length * 0.075f) + 1.5f);
+                            yield return new WaitForSeconds((collectEnglish[i].Length * 0.1f) + 3.0f);
                             // yield return new WaitForSeconds(clipTimeA);
                         }
                     else
@@ -4916,7 +5048,7 @@ public class BibleStudy : MonoBehaviour
 
         }
 
-        BibleMessageFirst = collectKorean[readBibleIndex].TrimEnd() + " -" + bibleNameEnglish + "(" + bibleNameSourceEnglish + ")" + " " + bibleChapter + ":" + (readBibleIndex + 1) + "-";
+        BibleMessageFirst = collectKorean[readBibleIndex].TrimEnd() + " -" + bibleName + "" + bibleChapter + "장" + (readBibleIndex + 1) + "절";
         BibleMessageSecond = collectEnglish[readBibleIndex].TrimEnd();
         BibleMessageThird = bibleNameEnglish + " " + bibleChapter + ":" + (readBibleIndex + 1);
         OnlyBibleEnglish = collectEnglish[readBibleIndex];
@@ -4980,7 +5112,7 @@ public class BibleStudy : MonoBehaviour
 
         }
 
-        BibleMessageFirst = collectKorean[readBibleIndex].TrimEnd() + " -" + bibleNameEnglish + "(" + bibleNameSourceEnglish + ")" + " " + bibleChapter + ":" + (readBibleIndex + 1) + "-";
+        BibleMessageFirst = collectKorean[readBibleIndex].TrimEnd() + " -" + bibleName + "" + bibleChapter + "장" + (readBibleIndex + 1) + "절";
         BibleMessageSecond = collectEnglish[readBibleIndex].TrimEnd();
         BibleMessageThird = bibleNameEnglish + " " + bibleChapter + ":" + (readBibleIndex + 1);
         OnlyBibleEnglish = collectEnglish[readBibleIndex];
@@ -5038,7 +5170,7 @@ public class BibleStudy : MonoBehaviour
 
         }
 
-        BibleMessageFirst = collectKorean[readBibleIndex].TrimEnd() + " -" + bibleNameEnglish + "(" + bibleNameSourceEnglish + ")" + " " + bibleChapter + ":" + (readBibleIndex + 1) + "-";
+        BibleMessageFirst = collectKorean[readBibleIndex].TrimEnd() + " -" + bibleName + "" + bibleChapter + "장" + (readBibleIndex + 1) + "절";
         BibleMessageSecond = collectEnglish[readBibleIndex].TrimEnd();
         BibleMessageThird = bibleNameEnglish + " " + bibleChapter + ":" + (readBibleIndex + 1);
         OnlyBibleEnglish = collectEnglish[readBibleIndex];
@@ -5148,10 +5280,246 @@ public class BibleStudy : MonoBehaviour
         
     }
 
+    IEnumerator StudyDownloadTheAudio()
+    {
+        for (int i = 0; i < StudyBibleAEnglish.Count; i++)
+        {
+            if (!string.IsNullOrEmpty(StudyBibleAEnglish[i]))
+            {
+                SetRandomBackground();
+
+                InitPanel();
+                SetReadBibleEnabled();
+                SetLabelShowBible();
+
+                m_LabelBibleInfo.text = BibleFilesWithoutFolder[BibleFilesIndex] + "(" + BibleFilesIndex + "/" + (BibleFiles.Count() - 1) + ") : " + i + " / " + (StudyBibleAEnglish.Count() - 1);
+
+                StringBuilder stringBuilder = new StringBuilder(); // 스트링빌더 객체 생성.
+
+                stringBuilder.AppendLine(StudyBibleAEnglish[i]);
+                stringBuilder.AppendLine(string.Empty);
+                stringBuilder.AppendLine(StudyBibleAKorean[i]);
+                m_LabelShowBible.text = stringBuilder.ToString(); // 성격의 내용을 표시.
+
+                if (IsDebug)
+                    m_TempTemp.text = "" + StudyBibleAEnglish[i].Length;
+                else
+                    m_TempTemp.text = string.Empty;
+
+                float clipTime = 0.0f;
+                if (StudyBibleAEnglish[i].Length < 200)
+                {
+                    string url = @"https://translate.google.com/translate_tts?ie=UTF-8&total=1&idx=0&textlen=32&client=tw-ob&q=" + StudyBibleAEnglish[i] + GetNationVoice(ENationType.English); ;
+
+                    using (UnityWebRequest www = UnityWebRequestMultimedia.GetAudioClip(url, AudioType.MPEG))
+                    {
+                        yield return www.SendWebRequest();
+
+                        if (www.result == UnityWebRequest.Result.Success)
+                        {
+                            AudioClip clip = DownloadHandlerAudioClip.GetContent(www);
+                            clipTime = clip.length;
+                            if (clip != null)
+                            {
+                                audioSource.clip = clip;
+                                audioSource.pitch = 1.0f;
+                                audioSource.Play();
+                            }
+                            else Debug.LogError("DownloadHandlerAudioClip.GetContent returned null");
+                        }
+                        else Debug.LogError("Error: " + www.error);
+                    }
+                    yield return new WaitForSeconds(clipTime + 1.5f);
+                }
+
+                if (StudyBibleAEnglish[i].Length >= 200)
+                {
+                    List<string> tempCollect = ReturnOver200CharactersResult(StudyBibleAEnglish[i]);
+
+                    if (tempCollect.Count == 2)
+                    {
+                        float[] TempDelay = { GetDelayMiddle(m_NationType), 0.0f }; // 개수만을 처리하는 것이므로 값은 의미가 없음. 
+                        StartCoroutine(DownloadTheAudioForEnglish(tempCollect, TempDelay));
+                    }
+                    yield return new WaitForSeconds((StudyBibleAEnglish[i].Length * 0.1f) + 3.0f);
+                }
+            }
+        }
+    }
+
+    IEnumerator StudyDownloadTheAudioKorean()
+    {
+        List<string> StudyBibleAKoreanA = new List<string>();
+        List<string> Temp = new List<string>();
+
+        for (int i = 0; i < StudyBibleAKorean.Count; i++)
+        {
+            Temp = StudyBibleAKorean[i].Split('-').ToList();
+            StudyBibleAKoreanA.Add(Temp[0]);
+        }
+
+        for (int i = 0; i < StudyBibleAKoreanA.Count; i++)
+        {
+            if (!string.IsNullOrEmpty(StudyBibleAKoreanA[i]))
+            {
+                SetRandomBackground();
+
+                InitPanel();
+                SetReadBibleEnabled();
+                SetLabelShowBible();
+
+                m_LabelBibleInfo.text = BibleFilesWithoutFolder[BibleFilesIndex] + "(" + BibleFilesIndex + "/" + (BibleFiles.Count() - 1) + ") : " + i + " / " + (StudyBibleAEnglish.Count() - 1);
+
+                StringBuilder stringBuilder = new StringBuilder(); // 스트링빌더 객체 생성.
+
+                stringBuilder.AppendLine(StudyBibleAKorean[i]);
+                stringBuilder.AppendLine(string.Empty);
+                stringBuilder.AppendLine(StudyBibleAEnglish[i]);
+                m_LabelShowBible.text = stringBuilder.ToString(); // 성격의 내용을 표시.
+
+                if (IsDebug)
+                    m_TempTemp.text = "" + StudyBibleAKoreanA[i].Length;
+                else
+                    m_TempTemp.text = string.Empty;
+
+                float clipTime = 0.0f;
+                if (StudyBibleAKoreanA[i].Length < 200)
+                {
+                    string url = @"https://translate.google.com/translate_tts?ie=UTF-8&total=1&idx=0&textlen=32&client=tw-ob&q=" + StudyBibleAKoreanA[i] + GetNationVoice(ENationType.Korean); ;
+
+                    using (UnityWebRequest www = UnityWebRequestMultimedia.GetAudioClip(url, AudioType.MPEG))
+                    {
+                        yield return www.SendWebRequest();
+
+                        if (www.result == UnityWebRequest.Result.Success)
+                        {
+                            AudioClip clip = DownloadHandlerAudioClip.GetContent(www);
+                            clipTime = clip.length;
+                            if (clip != null)
+                            {
+                                audioSource.clip = clip;
+                                audioSource.pitch = 1.0f;
+                                audioSource.Play();
+                            }
+                            else Debug.LogError("DownloadHandlerAudioClip.GetContent returned null");
+                        }
+                        else Debug.LogError("Error: " + www.error);
+                    }
+                    yield return new WaitForSeconds(clipTime + 1.5f);
+                }
+
+                if (StudyBibleAKoreanA[i].Length >= 200)
+                {
+                    List<string> tempCollect = ReturnOver200CharactersResult(StudyBibleAKoreanA[i]);
+
+                    if (tempCollect.Count == 2)
+                    {
+                        float[] TempDelay = { GetDelayMiddle(m_NationType), 0.0f }; // 개수만을 처리하는 것이므로 값은 의미가 없음. 
+                        StartCoroutine(DownloadTheAudioForKorean(tempCollect, TempDelay));
+                    }
+                    yield return new WaitForSeconds((StudyBibleAKoreanA[i].Length * 0.1f) + 3.0f);
+                }
+            }
+        }
+    }
+
     int readStudyBibleIndex;
 
     private void Update()
     {
+        if (Input.GetKeyUp(KeyCode.F5))
+        {
+            StartCoroutine(StudyDownloadTheAudio());
+        }
+
+        if (Input.GetKeyUp(KeyCode.F6))
+        {
+            StartCoroutine(StudyDownloadTheAudioKorean());
+        }
+
+        if (Input.GetKeyUp(KeyCode.Home))
+        {
+            StopAllCoroutines();
+
+            readStudyBibleIndex = -1;
+
+            --BibleFilesIndex;
+
+            if (BibleFilesIndex < 0)
+                BibleFilesIndex = 0;
+
+            StudyBible.Clear();
+            StudyBibleAEnglish.Clear();
+            StudyBibleAKorean.Clear();
+
+            string filePath = BibleFiles[BibleFilesIndex];
+
+            if (File.Exists(filePath))
+            {
+                // 줄 단위로 읽을 경우:
+                string[] lines = File.ReadAllLines(filePath);
+                StudyBible = lines.ToList();
+
+                if (StudyBible.Count % 2 == 1)
+                    StudyBible.Add("");
+
+
+                for (int i = 0; i < StudyBible.Count; i = i + 2)
+                {
+                    StudyBibleAEnglish.Add(StudyBible[i]);
+                    StudyBibleAKorean.Add(StudyBible[i + 1]);
+                }
+
+                m_LabelConfirm.text = BibleFilesWithoutFolder[BibleFilesIndex];
+                m_LabelConfirm.GetComponent<TweenAlpha>().ResetToBeginning();
+                m_LabelConfirm.GetComponent<TweenAlpha>().enabled = true;
+
+                m_LabelBibleInfo.text = "";
+                m_LabelShowBible.text = BibleFilesWithoutFolder[BibleFilesIndex] + "(" + BibleFilesIndex + "/" + (BibleFiles.Count() - 1) + ")";
+            }
+        }
+
+        if (Input.GetKeyUp(KeyCode.End))
+        {
+            StopAllCoroutines();
+
+            readStudyBibleIndex = -1;
+
+            ++BibleFilesIndex;
+
+            if (BibleFilesIndex > BibleFiles.Count - 1)
+                BibleFilesIndex = BibleFiles.Count - 1;
+
+            StudyBible.Clear();
+            StudyBibleAEnglish.Clear();
+            StudyBibleAKorean.Clear();
+
+            string filePath = BibleFiles[BibleFilesIndex];
+
+            if (File.Exists(filePath))
+            {
+                // 줄 단위로 읽을 경우:
+                string[] lines = File.ReadAllLines(filePath);
+                StudyBible = lines.ToList();
+                if (StudyBible.Count % 2 == 1)
+                    StudyBible.Add("");
+
+
+                for (int i = 0; i < StudyBible.Count; i = i + 2)
+                {
+                    StudyBibleAEnglish.Add(StudyBible[i]);
+                    StudyBibleAKorean.Add(StudyBible[i + 1]);
+                }
+
+                m_LabelConfirm.text = BibleFilesWithoutFolder[BibleFilesIndex];
+                m_LabelConfirm.GetComponent<TweenAlpha>().ResetToBeginning();
+                m_LabelConfirm.GetComponent<TweenAlpha>().enabled = true;
+
+                m_LabelBibleInfo.text = "";
+                m_LabelShowBible.text = BibleFilesWithoutFolder[BibleFilesIndex] + "(" + BibleFilesIndex + "/" + (BibleFiles.Count() - 1) + ")";
+            }
+        }
+
         if (Input.GetKeyUp(KeyCode.F8))
         {
             //TextAsset[] CollectAllFiles = Resources.LoadAll<TextAsset>(@"BibleMessage"); // 바이블 텍스트에셋을 모두 불러옵니다. 
@@ -5159,6 +5527,79 @@ public class BibleStudy : MonoBehaviour
             //Collects.Clear();
             //Collects = new List<string>(textValue.Split('\n'));
             //StartCoroutine(ShowMessage());
+
+            StopAllCoroutines();
+
+            InitPanel();
+            SetReadBibleEnabled();
+            SetLabelShowBible();
+
+            Debug.LogWarning("Application.persistentDataPath : " + Application.persistentDataPath);
+
+            BibleFiles.Clear();
+            BibleFilesWithoutFolder.Clear();
+
+            List<string> tempFiles = new List<string>();
+
+
+            tempFiles = GetAllFiles(searchPattern, includeSubdirectories);
+
+            Debug.Log(string.Empty);
+
+            if (tempFiles.Count > 0)
+            {
+                for (int i = 0; i < tempFiles.Count; i++)
+                {
+                    if (!Path.GetFileNameWithoutExtension(tempFiles[i]).StartsWith("Player"))
+                    {
+                        BibleFiles.Add(tempFiles[i]);
+                        BibleFilesWithoutFolder.Add(Path.GetFileNameWithoutExtension(tempFiles[i]));
+                    }
+                }
+                // C:/Users/insan/AppData/LocalLow/DefaultCompany/BibleVietnamese
+
+
+                //foreach (string file in fileList)
+                //{
+                //    BibleFilesWithoutFolder.Add(Path.GetFileNameWithoutExtension(file));
+                //}
+
+                StudyBible.Clear();
+                StudyBibleAEnglish.Clear();
+                StudyBibleAKorean.Clear();
+
+                // string filePath = Path.Combine(Application.persistentDataPath, "Bible001.txt");
+                string filePath = BibleFiles[BibleFilesIndex];
+
+                if (File.Exists(filePath))
+                {
+                    // 전체 텍스트를 한 번에 읽기
+                    //string content = File.ReadAllText(filePath);
+                    //Debug.Log($"파일 내용:\n{content}");
+
+                    // 줄 단위로 읽을 경우:
+                    string[] lines = File.ReadAllLines(filePath);
+                    StudyBible = lines.ToList();
+                    if (StudyBible.Count % 2 == 1)
+                        StudyBible.Add("");
+
+
+                    for (int i = 0; i < StudyBible.Count; i = i + 2)
+                    {
+                        StudyBibleAEnglish.Add(StudyBible[i]);
+                        StudyBibleAKorean.Add(StudyBible[i + 1]);
+                    }
+
+
+                    foreach (string item in StudyBibleAEnglish)
+                    {
+                        Debug.Log("itemEnglish : " + item);
+                    }
+                }
+
+                BibleFilesIndex = 0;
+                m_LabelShowBible.text = BibleFilesWithoutFolder[BibleFilesIndex] + "(" + BibleFilesIndex + "/" + (BibleFiles.Count() - 1) + ")";
+            }
         }
 
         if (Input.GetKeyUp(KeyCode.F4))
@@ -5233,7 +5674,7 @@ public class BibleStudy : MonoBehaviour
 
             if (readStudyBibleIndex >= StudyBibleAEnglish.Count - 1) readStudyBibleIndex = StudyBibleAEnglish.Count - 2;
 
-            m_LabelBibleInfo.text = readStudyBibleIndex + " / " + (StudyBibleAEnglish.Count() - 1);
+            m_LabelBibleInfo.text = BibleFilesWithoutFolder[BibleFilesIndex] + "(" + BibleFilesIndex + "/" + (BibleFiles.Count() - 1) + ") : " + readStudyBibleIndex + " / " + (StudyBibleAEnglish.Count() - 1);
 
             List<string> CollectKoreanEnglish = new List<string>();
 
@@ -5262,7 +5703,8 @@ public class BibleStudy : MonoBehaviour
 
             if (readStudyBibleIndex < 0) readStudyBibleIndex = 0;
 
-            m_LabelBibleInfo.text = readStudyBibleIndex + " / " + (StudyBibleAEnglish.Count() - 1);
+            // m_LabelBibleInfo.text = readStudyBibleIndex + " / " + (StudyBibleAEnglish.Count() - 1);
+            m_LabelBibleInfo.text = BibleFilesWithoutFolder[BibleFilesIndex] + "(" + BibleFilesIndex + "/" + (BibleFiles.Count() - 1) + ") : " + readStudyBibleIndex + " / " + (StudyBibleAEnglish.Count() - 1);
 
             List<string> CollectKoreanEnglish = new List<string>();
 
@@ -5328,7 +5770,8 @@ public class BibleStudy : MonoBehaviour
                 readStudyBibleIndex = StudyBibleAEnglish.Count - 1;
             }
 
-            m_LabelBibleInfo.text = readStudyBibleIndex + " / " + (StudyBibleAEnglish.Count() - 1); 
+            // m_LabelBibleInfo.text = readStudyBibleIndex + " / " + (StudyBibleAEnglish.Count() - 1);
+            m_LabelBibleInfo.text = BibleFilesWithoutFolder[BibleFilesIndex] + "(" + BibleFilesIndex + "/" + (BibleFiles.Count() - 1) + ") : " + readStudyBibleIndex + " / " + (StudyBibleAEnglish.Count() - 1);
 
             List<string> CollectKoreanEnglish = new List<string>();
 
